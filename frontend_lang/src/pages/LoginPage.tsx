@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Lock, Mail, ArrowRight, ArrowLeft, Loader2 } from 'lucide-react';
 
@@ -162,25 +162,6 @@ export const LoginPage: React.FC = () => {
             <span>{mode === 'login' ? 'Sign In to Account' : 'Create Free Account'}</span>
           </button>
         </form>
-
-
-
-        <div style={{ marginTop: '24px', paddingTop: '16px', borderTop: '1px solid var(--border-subtle)', textAlign: 'center' }}>
-          <Link
-            to="/admin"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              color: 'var(--orenji-primary)',
-              fontSize: '13px',
-              fontWeight: 700,
-              textDecoration: 'none',
-            }}
-          >
-            <span>Admin Portal -&gt;</span>
-          </Link>
-        </div>
       </div>
       </div>
     </div>

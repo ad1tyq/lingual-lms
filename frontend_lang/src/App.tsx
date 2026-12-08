@@ -11,7 +11,6 @@ import { CourseDetail } from './pages/CourseDetail';
 import { Classroom } from './pages/Classroom';
 import { LoginPage } from './pages/LoginPage';
 import { AccountPage } from './pages/AccountPage';
-import { AdminPage } from './pages/AdminPage';
 
 const PageTransitionWrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const location = useLocation();
@@ -42,7 +41,6 @@ export const App: React.FC = () => {
                 <Route path="/courses" element={<Navigate to="/languages/japanese" replace />} />
                 <Route path="/courses/:courseId" element={<CourseDetail />} />
                 <Route path="/courses/:courseId/lessons/:lessonId" element={<Classroom />} />
-                <Route path="/admin" element={<AdminPage />} />
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/account" element={<AccountPage />} />
                 <Route path="*" element={<Navigate to="/" replace />} />

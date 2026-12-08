@@ -70,7 +70,15 @@ export async function request<T>(endpoint: string, options: RequestOptions = {})
     });
   }
 
-  if (response.status === 404 || response.status === 502 || response.status === 503) {
+  const contentType = response.headers.get('content-type') || '';
+  if (
+    response.status === 404 ||
+    response.status === 405 ||
+    response.status === 501 ||
+    response.status === 502 ||
+    response.status === 503 ||
+    (!contentType.includes('application/json') && response.status !== 204)
+  ) {
     return handleMockRequest<T>(endpoint, {
       method: customConfig.method,
       params,
