@@ -1,3 +1,5 @@
+import { handleMockRequest } from '../mocks/mockRouter';
+
 export class ApiError extends Error {
   status: number;
   error?: string;
@@ -49,7 +51,32 @@ export async function request<T>(endpoint: string, options: RequestOptions = {})
     },
   };
 
-  const response = await fetch(url, config);
+  if (import.meta.env.VITE_USE_MOCK === 'true') {
+    return handleMockRequest<T>(endpoint, {
+      method: customConfig.method,
+      params,
+      body: customConfig.body,
+    });
+  }
+
+  let response: Response;
+  try {
+    response = await fetch(url, config);
+  } catch {
+    return handleMockRequest<T>(endpoint, {
+      method: customConfig.method,
+      params,
+      body: customConfig.body,
+    });
+  }
+
+  if (response.status === 404 || response.status === 502 || response.status === 503) {
+    return handleMockRequest<T>(endpoint, {
+      method: customConfig.method,
+      params,
+      body: customConfig.body,
+    });
+  }
 
   if (!response.ok) {
     let errorData: any = {};

@@ -37,6 +37,7 @@ export const App: React.FC = () => {
             <PageTransitionWrapper>
               <Routes>
                 <Route path="/" element={<LandingPage />} />
+                <Route path="/japanese" element={<CourseCatalog />} />
                 <Route path="/languages/:languageId" element={<CourseCatalog />} />
                 <Route path="/courses" element={<Navigate to="/languages/japanese" replace />} />
                 <Route path="/courses/:courseId" element={<CourseDetail />} />

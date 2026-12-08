@@ -57,15 +57,17 @@ export const CatLogo: React.FC<CatLogoProps> = ({ size = 130, className }) => {
         />
 
         {/* Left Ear */}
-        <path
-          d="M62 60 L45 22 C43 18, 50 14, 55 18 L80 44 Z"
-          fill="#FFFFFF"
-          stroke="#0F172A"
-          strokeWidth="4"
-          strokeLinejoin="round"
-        />
-        {/* Left Inner Ear (Pink) */}
-        <path d="M60 52 L50 28 L72 43 Z" fill="#FCA5A5" />
+        <g className="cat-ear-left">
+          <path
+            d="M62 60 L45 22 C43 18, 50 14, 55 18 L80 44 Z"
+            fill="#FFFFFF"
+            stroke="#0F172A"
+            strokeWidth="4"
+            strokeLinejoin="round"
+          />
+          {/* Left Inner Ear (Pink) */}
+          <path d="M60 52 L50 28 L72 43 Z" fill="#FCA5A5" />
+        </g>
 
         {/* Right Ear */}
         <path
@@ -87,9 +89,11 @@ export const CatLogo: React.FC<CatLogoProps> = ({ size = 130, className }) => {
         />
 
         {/* Golden Bell on Collar */}
-        <circle cx="100" cy="128" r="9" fill="#FBBF24" stroke="#0F172A" strokeWidth="3" />
-        <circle cx="100" cy="129" r="2.5" fill="#B45309" />
-        <line x1="93" y1="127" x2="107" y2="127" stroke="#B45309" strokeWidth="2" />
+        <g className="cat-bell">
+          <circle cx="100" cy="128" r="9" fill="#FBBF24" stroke="#0F172A" strokeWidth="3" />
+          <circle cx="100" cy="129" r="2.5" fill="#B45309" />
+          <line x1="93" y1="127" x2="107" y2="127" stroke="#B45309" strokeWidth="2" />
+        </g>
 
         {/* Smiling Eyes (Happy Closed Eyes ^ ^) */}
         <path
@@ -108,8 +112,10 @@ export const CatLogo: React.FC<CatLogoProps> = ({ size = 130, className }) => {
         />
 
         {/* Cute Pink Cheeks */}
-        <ellipse cx="68" cy="88" rx="7" ry="4" fill="#FECACA" />
-        <ellipse cx="132" cy="88" rx="7" ry="4" fill="#FECACA" />
+        <g className="cat-blush">
+          <ellipse cx="68" cy="88" rx="7" ry="4" fill="#FECACA" />
+          <ellipse cx="132" cy="88" rx="7" ry="4" fill="#FECACA" />
+        </g>
 
         {/* Nose & Mouth */}
         <path d="M98 87 L102 87 L100 90 Z" fill="#F43F5E" />
@@ -128,7 +134,7 @@ export const CatLogo: React.FC<CatLogoProps> = ({ size = 130, className }) => {
         <line x1="150" y1="91" x2="170" y2="92" stroke="#0F172A" strokeWidth="2.5" strokeLinecap="round" />
 
         {/* Beckoning Left Paw (Raised with Paw Pads) - Rotated 180 vertical */}
-        <g style={{ transformOrigin: '55px 110px', animation: 'beckonPaw 2.4s ease-in-out infinite' }}>
+        <g className="cat-paw" style={{ transformOrigin: '55px 110px', animation: 'beckonPaw 2.4s ease-in-out infinite' }}>
           <ellipse cx="52" cy="98" rx="14" ry="18" fill="#FFFFFF" stroke="#0F172A" strokeWidth="3.5" />
           {/* Paw pads (Pink): Toe beans at top, main palm pad at bottom */}
           <ellipse cx="52" cy="103" rx="6.5" ry="5" fill="#FDA4AF" />

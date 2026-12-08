@@ -23,50 +23,13 @@ export const Navbar: React.FC = () => {
   const isPro = user?.subscriptionStatus === 'PRO';
   const isAdmin = user && (user.role === 'ADMIN' || user.email === 'admin@nyantaro.com' || user.email === 'admin@japan.com' || user.username === 'admin');
 
-  // Determine dynamic brand state based on current route
-  const getLanguageContext = () => {
-    const path = location.pathname.toLowerCase();
-    if (path.includes('/japanese')) {
-      return {
-        isLanguageSpecific: true,
-        mainName: 'Nyantaro',
-        sideBadge: '日本語',
-        subName: 'Japanese Language & Culture',
-      };
-    }
-    if (path.includes('/korean')) {
-      return {
-        isLanguageSpecific: true,
-        mainName: 'Nyantaro',
-        sideBadge: '한국어',
-        subName: 'Korean Language & Culture',
-      };
-    }
-    if (path.includes('/spanish')) {
-      return {
-        isLanguageSpecific: true,
-        mainName: 'Nyantaro',
-        sideBadge: 'Español',
-        subName: 'Spanish Language & Culture',
-      };
-    }
-    if (path.includes('/french')) {
-      return {
-        isLanguageSpecific: true,
-        mainName: 'Nyantaro',
-        sideBadge: 'Français',
-        subName: 'French Language & Culture',
-      };
-    }
-    return {
-      isLanguageSpecific: false,
-      mainName: 'Nyantaro',
-      sideBadge: 'Global',
-      subName: 'World Languages & Living Cultures',
-    };
+  // Brand state for Nyantaro Japanese Academy
+  const langContext = {
+    isLanguageSpecific: true,
+    mainName: 'Nyantaro',
+    sideBadge: '日本語',
+    subName: 'Japanese Language & Culture',
   };
-
-  const langContext = getLanguageContext();
 
   return (
     <header style={styles.header}>

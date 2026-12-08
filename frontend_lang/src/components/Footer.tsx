@@ -1,6 +1,5 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Globe2 } from 'lucide-react';
 
 export const Footer: React.FC = () => {
   return (
@@ -94,34 +93,28 @@ export const Footer: React.FC = () => {
             </div>
           </div>
 
-          {/* Language Academies Column */}
+          {/* Japanese Modules Column */}
           <div style={styles.linksCol}>
-            <h4 style={styles.colTitle}>Language Academies</h4>
+            <h4 style={styles.colTitle}>Japanese Modules</h4>
             <ul style={styles.linksList}>
               <li>
-                <Link to="/languages/japanese" style={styles.footerLink}>
-                  <span>🇯🇵 Nyantaro 日本語</span>
+                <Link to="/japanese" style={styles.footerLink}>
+                  <span>🇯🇵 Language & JLPT N5</span>
                 </Link>
               </li>
               <li>
-                <Link to="/languages/korean" style={styles.footerLink}>
-                  <span>🇰🇷 Nyantaro 한국어</span>
+                <Link to="/japanese" style={styles.footerLink}>
+                  <span>🍣 Washoku & Izakaya</span>
                 </Link>
               </li>
               <li>
-                <Link to="/languages/spanish" style={styles.footerLink}>
-                  <span>🇪🇸 Nyantaro Español</span>
+                <Link to="/japanese" style={styles.footerLink}>
+                  <span>🚅 Travel & Tokyo Transit</span>
                 </Link>
               </li>
               <li>
-                <Link to="/languages/french" style={styles.footerLink}>
-                  <span>🇫🇷 Nyantaro Français</span>
-                </Link>
-              </li>
-              <li>
-                <Link to="/" style={styles.footerLink}>
-                  <Globe2 size={13} style={{ marginRight: 6 }} />
-                  <span>All Cultural Gateways</span>
+                <Link to="/japanese" style={styles.footerLink}>
+                  <span>🍵 Manners & Omotenashi</span>
                 </Link>
               </li>
             </ul>
