@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useModal } from '../context/ModalContext';
-import { useAuth } from '../context/AuthContext';
+import { useModal } from '../context/useModal';
+import { useAuth } from '../context/useAuth';
 import { initiateCheckout, simulateWebhookApproval } from '../api/payments';
+import { getErrorMessage } from '../utils/error';
 import { Crown, Sparkles, Check, X, Shield, Zap, Loader2, Lock } from 'lucide-react';
 
 export const PaywallModal: React.FC = () => {
@@ -30,8 +31,8 @@ export const PaywallModal: React.FC = () => {
         transactionId: response.transactionId,
         amount: response.amount,
       });
-    } catch (err: any) {
-      setError(err.message || 'Failed to initiate checkout');
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'Failed to initiate checkout'));
     } finally {
       setLoading(false);
     }
@@ -50,8 +51,8 @@ export const PaywallModal: React.FC = () => {
         setSuccess(false);
         setCheckoutData(null);
       }, 1500);
-    } catch (err: any) {
-      setError(err.message || 'Payment simulation failed');
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'Payment simulation failed'));
     } finally {
       setLoading(false);
     }

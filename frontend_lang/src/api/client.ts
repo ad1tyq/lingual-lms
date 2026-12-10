@@ -87,9 +87,9 @@ export async function request<T>(endpoint: string, options: RequestOptions = {})
   }
 
   if (!response.ok) {
-    let errorData: any = {};
+    let errorData: { message?: string; error?: string };
     try {
-      errorData = await response.json();
+      errorData = (await response.json()) as { message?: string; error?: string };
     } catch {
       errorData = { message: response.statusText || 'An error occurred' };
     }

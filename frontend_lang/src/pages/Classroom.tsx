@@ -8,8 +8,10 @@ import type { Course } from '../types/course';
 import type { CourseProgress } from '../types/progress';
 import { VideoPlayer } from '../components/VideoPlayer';
 import { LessonSidebar } from '../components/LessonSidebar';
-import { useAuth } from '../context/AuthContext';
-import { useModal } from '../context/ModalContext';
+import { ApiError } from '../api/client';
+import { useAuth } from '../context/useAuth';
+import { useModal } from '../context/useModal';
+import { getErrorMessage } from '../utils/error';
 import { ArrowLeft, ChevronLeft, ChevronRight, AlertCircle, Lock } from 'lucide-react';
 
 export const Classroom: React.FC = () => {
@@ -32,50 +34,59 @@ export const Classroom: React.FC = () => {
 
   useEffect(() => {
     if (!cId || !lId) return;
-    loadLessonAndSyllabus();
-  }, [cId, lId, user?.subscriptionStatus]);
+    let active = true;
 
-  const loadLessonAndSyllabus = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      if (!user) {
-        // Unauthenticated guests cannot load the video stream
-        const [cData, lessonsList] = await Promise.all([
+    const load = async () => {
+      try {
+        if (!user) {
+          const [cData, lessonsList] = await Promise.all([
+            getCourseById(cId),
+            getCourseLessons(cId),
+          ]);
+          if (!active) return;
+          setCourse(cData);
+          setLessons(lessonsList);
+          setCurrentLesson(null);
+          setError(null);
+          return;
+        }
+
+        const [cData, lData, lessonsList] = await Promise.all([
           getCourseById(cId),
+          getLessonById(lId),
           getCourseLessons(cId),
         ]);
+        if (!active) return;
+
         setCourse(cData);
+        setCurrentLesson(lData);
         setLessons(lessonsList);
-        setCurrentLesson(null);
-        return;
-      }
+        setError(null);
 
-      const [cData, lData, lessonsList] = await Promise.all([
-        getCourseById(cId),
-        getLessonById(lId),
-        getCourseLessons(cId),
-      ]);
-
-      setCourse(cData);
-      setCurrentLesson(lData);
-      setLessons(lessonsList);
-
-      try {
-        const progData = await getCourseProgress(cId);
-        setProgress(progData);
-      } catch {
-        // Non-blocking progress load
+        try {
+          const progData = await getCourseProgress(cId);
+          if (active) setProgress(progData);
+        } catch {
+          // Non-blocking progress load
+        }
+      } catch (err: unknown) {
+        if (!active) return;
+        const message = getErrorMessage(err, 'Failed to load lecture');
+        const status = err instanceof ApiError ? err.status : undefined;
+        if (status === 403 || message.includes('Subscription required')) {
+          openPaywall('This lecture is locked. Upgrade to PRO to unlock the full course.');
+        }
+        setError(message);
+      } finally {
+        if (active) setLoading(false);
       }
-    } catch (err: any) {
-      if (err.status === 403 || err.message?.includes('Subscription required')) {
-        openPaywall('This lecture is locked. Upgrade to PRO to unlock the full course.');
-      }
-      setError(err.message || 'Failed to load lecture');
-    } finally {
-      setLoading(false);
-    }
-  };
+    };
+
+    void load();
+    return () => {
+      active = false;
+    };
+  }, [cId, lId, user, openPaywall]);
 
   const handleSelectLesson = (lesson: LessonSummary) => {
     if (!user) {
@@ -110,8 +121,8 @@ export const Classroom: React.FC = () => {
       // Refresh progress metrics
       const progData = await getCourseProgress(cId);
       setProgress(progData);
-    } catch (err: any) {
-      alert(err.message || 'Failed to mark as completed');
+    } catch (err: unknown) {
+      alert(getErrorMessage(err, 'Failed to mark as completed'));
     } finally {
       setCompleting(false);
     }

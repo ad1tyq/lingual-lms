@@ -123,7 +123,7 @@ export const INITIAL_PAYMENTS: PaymentRecord[] = [
   {
     id: 1,
     transactionId: 'TXN_DEMO_2026_001',
-    amount: 2900,
+    amount: 19.99,
     status: 'SUCCESS',
     createdAt: '2026-11-15T10:30:00Z',
   },

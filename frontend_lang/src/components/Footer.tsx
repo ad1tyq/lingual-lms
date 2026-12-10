@@ -98,22 +98,22 @@ export const Footer: React.FC = () => {
             <h4 style={styles.colTitle}>Japanese Modules</h4>
             <ul style={styles.linksList}>
               <li>
-                <Link to="/japanese" style={styles.footerLink}>
+                <Link to="/courses/1" style={styles.footerLink}>
                   <span>🇯🇵 Language & JLPT N5</span>
                 </Link>
               </li>
               <li>
-                <Link to="/japanese" style={styles.footerLink}>
+                <Link to="/courses/2" style={styles.footerLink}>
                   <span>🍣 Washoku & Izakaya</span>
                 </Link>
               </li>
               <li>
-                <Link to="/japanese" style={styles.footerLink}>
+                <Link to="/courses/3" style={styles.footerLink}>
                   <span>🚅 Travel & Tokyo Transit</span>
                 </Link>
               </li>
               <li>
-                <Link to="/japanese" style={styles.footerLink}>
+                <Link to="/courses/4" style={styles.footerLink}>
                   <span>🍵 Manners & Omotenashi</span>
                 </Link>
               </li>

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
-import { useModal } from '../context/ModalContext';
+import { useAuth } from '../context/useAuth';
+import { useModal } from '../context/useModal';
 import { getPaymentHistory } from '../api/payments';
 import type { PaymentRecord } from '../types/payment';
 import { Crown, Sparkles, Receipt, ShieldCheck, Clock, CheckCircle, ArrowLeft } from 'lucide-react';
@@ -15,20 +15,21 @@ export const AccountPage: React.FC = () => {
 
   useEffect(() => {
     if (!user) return;
-    loadPayments();
-  }, [user?.subscriptionStatus]);
-
-  const loadPayments = async () => {
-    setLoading(true);
-    try {
-      const data = await getPaymentHistory();
-      setHistory(data);
-    } catch {
-      // Non-blocking
-    } finally {
-      setLoading(false);
-    }
-  };
+    let active = true;
+    getPaymentHistory()
+      .then((data) => {
+        if (active) setHistory(data);
+      })
+      .catch(() => {
+        // Non-blocking
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [user]);
 
   const isPro = user?.subscriptionStatus === 'PRO';
 

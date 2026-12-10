@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
+import { getErrorMessage } from '../utils/error';
 import { Lock, Mail, ArrowRight, ArrowLeft, Loader2 } from 'lucide-react';
 
 export const LoginPage: React.FC = () => {
@@ -28,8 +29,8 @@ export const LoginPage: React.FC = () => {
         await register(email, password);
       }
       navigate(-1);
-    } catch (err: any) {
-      setError(err.message || 'Authentication failed. Please check your credentials.');
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'Authentication failed. Please check your credentials.'));
     } finally {
       setLoading(false);
     }

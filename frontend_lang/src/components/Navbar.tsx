@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
-import { useModal } from '../context/ModalContext';
+import { useAuth } from '../context/useAuth';
+import { useModal } from '../context/useModal';
 import {
   Crown, Sparkles, LogOut, User as UserIcon, Shield,
   Menu, X, ChevronRight
@@ -13,12 +13,11 @@ export const Navbar: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
-  // Automatically close mobile menu upon navigation
-  useEffect(() => {
-    setMobileMenuOpen(false);
-  }, [location.pathname]);
+  const [openPathname, setOpenPathname] = useState<string | null>(null);
+  const mobileMenuOpen = openPathname === location.pathname;
+  const setMobileMenuOpen = (open: boolean) => {
+    setOpenPathname(open ? location.pathname : null);
+  };
 
   const isPro = user?.subscriptionStatus === 'PRO';
   const isAdmin = user && (user.role === 'ADMIN' || user.email === 'admin@nyantaro.com' || user.email === 'admin@japan.com' || user.username === 'admin');

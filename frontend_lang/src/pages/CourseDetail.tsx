@@ -3,8 +3,9 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import { getCourseById, getCourseLessons } from '../api/courses';
 import type { Course } from '../types/course';
 import type { LessonSummary } from '../types/lesson';
-import { useAuth } from '../context/AuthContext';
-import { useModal } from '../context/ModalContext';
+import { useAuth } from '../context/useAuth';
+import { useModal } from '../context/useModal';
+import { getErrorMessage } from '../utils/error';
 import { Play, Lock, CheckCircle2, ArrowLeft, Video, Sparkles } from 'lucide-react';
 import { ProgressBar } from '../components/ProgressBar';
 
@@ -23,25 +24,26 @@ export const CourseDetail: React.FC = () => {
 
   useEffect(() => {
     if (!cId) return;
-    loadCourse();
+    let active = true;
+    Promise.all([getCourseById(cId), getCourseLessons(cId)])
+      .then(([cData, lData]) => {
+        if (!active) return;
+        setCourse(cData);
+        setLessons(lData);
+        setError(null);
+      })
+      .catch((err: unknown) => {
+        if (active) {
+          setError(getErrorMessage(err, 'Failed to load course details'));
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [cId, user?.subscriptionStatus]);
-
-  const loadCourse = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const [cData, lData] = await Promise.all([
-        getCourseById(cId),
-        getCourseLessons(cId),
-      ]);
-      setCourse(cData);
-      setLessons(lData);
-    } catch (err: any) {
-      setError(err.message || 'Failed to load course details');
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const handleLessonClick = (lesson: LessonSummary) => {
     if (!user) {

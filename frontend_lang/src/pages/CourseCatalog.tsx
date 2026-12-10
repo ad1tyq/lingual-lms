@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { getCourses } from '../api/courses';
+import { getErrorMessage } from '../utils/error';
 import type { Course } from '../types/course';
 import {
   ArrowRight, Layers, Utensils, Compass, BookOpen, Film, Flame,
@@ -52,14 +53,17 @@ export const CourseCatalog: React.FC = () => {
   };
 
   const [courses, setCourses] = useState<Course[]>([]);
-  const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
+  const [categoryState, setCategoryState] = useState<{ lang: string; category: string }>({
+    lang: currentCulture.targetLanguage,
+    category: 'ALL',
+  });
+  const selectedCategory =
+    categoryState.lang === currentCulture.targetLanguage ? categoryState.category : 'ALL';
+  const setSelectedCategory = (category: string) => {
+    setCategoryState({ lang: currentCulture.targetLanguage, category });
+  };
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    fetchCourses();
-    setSelectedCategory('ALL');
-  }, [currentCulture.targetLanguage]);
 
   const fetchCourses = async () => {
     setLoading(true);
@@ -67,12 +71,34 @@ export const CourseCatalog: React.FC = () => {
     try {
       const data = await getCourses(undefined, currentCulture.targetLanguage);
       setCourses(data);
-    } catch (err: any) {
-      setError(err.message || `Failed to load ${currentCulture.name} culture modules`);
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, `Failed to load ${currentCulture.name} culture modules`));
     } finally {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    let active = true;
+    getCourses(undefined, currentCulture.targetLanguage)
+      .then((data) => {
+        if (active) {
+          setCourses(data);
+          setError(null);
+        }
+      })
+      .catch((err: unknown) => {
+        if (active) {
+          setError(getErrorMessage(err, `Failed to load ${currentCulture.name} culture modules`));
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [currentCulture.targetLanguage, currentCulture.name]);
 
   // Extract unique categories from loaded courses
   const dynamicCategories = Array.from(new Set(courses.map((c) => c.language).filter(Boolean)));

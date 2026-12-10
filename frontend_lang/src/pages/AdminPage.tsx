@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getCourses, createCourse, updateCourse, deleteCourse, getCourseLessons, addLessonToCourse, deleteLesson } from '../api/courses';
 import { getAdminStats, getAdminUsers, updateUserSubscription } from '../api/admin';
@@ -11,7 +11,8 @@ import {
   Edit3, X, BarChart3, Users, BookOpen, TrendingUp, Eye, PlayCircle,
   Activity, Search, RefreshCw, ArrowUpRight, ArrowLeft
 } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
+import { getErrorMessage } from '../utils/error';
 
 type AdminTab = 'analytics' | 'users' | 'courses';
 
@@ -94,41 +95,62 @@ export const AdminPage: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
 
-  useEffect(() => {
-    if (isAdmin) {
-      loadAllDashboardData();
-    }
-  }, [isAdmin]);
+  const fetchDashboardSnapshot = useCallback(async (scope: string) => {
+    const [coursesData, statsData, usersData] = await Promise.all([
+      getCourses().catch(() => []),
+      getAdminStats(scope !== 'ALL' ? scope : undefined).catch(() => null),
+      getAdminUsers().catch(() => []),
+    ]);
+    return { coursesData, statsData, usersData };
+  }, []);
 
-  const loadAllDashboardData = async (languageScope?: string) => {
+  const loadAllDashboardData = useCallback(async (languageScope?: string) => {
     setLoadingData(true);
     const scope = languageScope !== undefined ? languageScope : selectedLanguageFilter;
     try {
-      const [coursesData, statsData, usersData] = await Promise.all([
-        getCourses().catch(() => []),
-        getAdminStats(scope !== 'ALL' ? scope : undefined).catch(() => null),
-        getAdminUsers().catch(() => []),
-      ]);
+      const { coursesData, statsData, usersData } = await fetchDashboardSnapshot(scope);
       setCourses(coursesData);
       if (coursesData.length > 0 && !selectedCourseId) {
         setSelectedCourseId(coursesData[0].id);
       }
       setStats(statsData);
       setUsersList(usersData);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Failed to load dashboard data:', err);
     } finally {
       setLoadingData(false);
     }
-  };
+  }, [fetchDashboardSnapshot, selectedCourseId, selectedLanguageFilter]);
 
-  const handleLanguageFilterChange = async (scope: string) => {
+  useEffect(() => {
+    if (!isAdmin) return;
+    let active = true;
+    fetchDashboardSnapshot(selectedLanguageFilter)
+      .then(({ coursesData, statsData, usersData }) => {
+        if (!active) return;
+        setCourses(coursesData);
+        setSelectedCourseId((prev) => prev ?? (coursesData.length > 0 ? coursesData[0].id : null));
+        setStats(statsData);
+        setUsersList(usersData);
+      })
+      .catch((err: unknown) => {
+        console.error('Failed to load dashboard data:', err);
+      })
+      .finally(() => {
+        if (active) setLoadingData(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isAdmin, fetchDashboardSnapshot, selectedLanguageFilter]);
+
+  const handleLanguageFilterChange = (scope: string) => {
+    setLoadingData(true);
     setSelectedLanguageFilter(scope);
     if (scope !== 'ALL') {
       setCourseFilterLanguage(scope);
       setNewCategory((prev) => ({ ...prev, targetLanguage: scope }));
     }
-    await loadAllDashboardData(scope);
   };
 
   const handleAdminLogin = async (e: React.FormEvent) => {
@@ -138,8 +160,10 @@ export const AdminPage: React.FC = () => {
     try {
       await login(adminIdentifier, adminPassword);
       await loadAllDashboardData();
-    } catch (err: any) {
-      setAdminError(err.message || 'Invalid administrator credentials. Please check your username and password.');
+    } catch (err: unknown) {
+      setAdminError(
+        getErrorMessage(err, 'Invalid administrator credentials. Please check your username and password.')
+      );
     } finally {
       setAdminLoggingIn(false);
     }
@@ -149,7 +173,7 @@ export const AdminPage: React.FC = () => {
     try {
       const lessons = await getCourseLessons(courseId);
       setCourseLessons((prev) => ({ ...prev, [courseId]: lessons }));
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
     }
   };
@@ -177,8 +201,8 @@ export const AdminPage: React.FC = () => {
         japaneseTag: '',
       });
       await loadAllDashboardData();
-    } catch (err: any) {
-      setMessage({ text: err.message || 'Failed to create category', type: 'error' });
+    } catch (err: unknown) {
+      setMessage({ text: getErrorMessage(err, 'Failed to create category'), type: 'error' });
     } finally {
       setLoading(false);
     }
@@ -213,8 +237,8 @@ export const AdminPage: React.FC = () => {
       });
       setEditingCourse(null);
       await loadAllDashboardData();
-    } catch (err: any) {
-      setMessage({ text: err.message || 'Failed to update category', type: 'error' });
+    } catch (err: unknown) {
+      setMessage({ text: getErrorMessage(err, 'Failed to update category'), type: 'error' });
     } finally {
       setUpdatingCourse(false);
     }
@@ -234,8 +258,8 @@ export const AdminPage: React.FC = () => {
       setNewLesson({ title: '', videoUrl: '', isFree: false });
       await loadLessonsForCourse(selectedCourseId);
       await loadAllDashboardData();
-    } catch (err: any) {
-      setMessage({ text: err.message || 'Failed to add lesson', type: 'error' });
+    } catch (err: unknown) {
+      setMessage({ text: getErrorMessage(err, 'Failed to add lesson'), type: 'error' });
     } finally {
       setLoading(false);
     }
@@ -247,8 +271,8 @@ export const AdminPage: React.FC = () => {
       await deleteCourse(courseId);
       setMessage({ text: 'Category deleted successfully', type: 'success' });
       await loadAllDashboardData();
-    } catch (err: any) {
-      setMessage({ text: err.message || 'Failed to delete category', type: 'error' });
+    } catch (err: unknown) {
+      setMessage({ text: getErrorMessage(err, 'Failed to delete category'), type: 'error' });
     }
   };
 
@@ -259,8 +283,8 @@ export const AdminPage: React.FC = () => {
       setMessage({ text: 'Lecture deleted', type: 'success' });
       await loadLessonsForCourse(courseId);
       await loadAllDashboardData();
-    } catch (err: any) {
-      setMessage({ text: err.message || 'Failed to delete lecture', type: 'error' });
+    } catch (err: unknown) {
+      setMessage({ text: getErrorMessage(err, 'Failed to delete lecture'), type: 'error' });
     }
   };
 
@@ -276,8 +300,8 @@ export const AdminPage: React.FC = () => {
       });
       const updatedStats = await getAdminStats().catch(() => null);
       if (updatedStats) setStats(updatedStats);
-    } catch (err: any) {
-      setMessage({ text: err.message || 'Failed to update subscription status', type: 'error' });
+    } catch (err: unknown) {
+      setMessage({ text: getErrorMessage(err, 'Failed to update subscription status'), type: 'error' });
     } finally {
       setUpdatingUserId(null);
     }
@@ -311,7 +335,7 @@ export const AdminPage: React.FC = () => {
   }, [usersList, userSearch, userTierFilter]);
 
   // Traffic Chart Coordinates Calculation
-  const trafficPoints = stats?.weeklyTraffic || [];
+  const trafficPoints = useMemo(() => stats?.weeklyTraffic || [], [stats?.weeklyTraffic]);
   const maxTrafficVal = useMemo(() => {
     if (trafficPoints.length === 0) return 100;
     return Math.max(...trafficPoints.map((p) => p[trafficMetric])) * 1.25;
